@@ -156,6 +156,43 @@ test "context_for fills chat for a removed chat boost" {
     assert chat_id_is(ctx, 10)
 }
 
+test "context_for fills user for a chat boost update" {
+    let update = bloodgram.types.Update {
+        update_id: 1,
+        chat_boost: .Some(bloodgram.types.ChatBoostUpdated {
+            chat: context_chat(),
+            boost: bloodgram.types.ChatBoost {
+                boost_id: "b",
+                add_date: 1,
+                expiration_date: 2,
+                source: bloodgram.types.ChatBoostSourceUnion.ChatBoostSourcePremium(bloodgram.types.ChatBoostSourcePremium {
+                    source: "premium",
+                    user: context_user(),
+                }),
+            },
+        }),
+    }
+    let ctx = bloodgram.dispatcher.context_for(1, "bot", update)
+    assert user_id_is(ctx, 42)
+}
+
+test "context_for fills user for a removed chat boost" {
+    let update = bloodgram.types.Update {
+        update_id: 1,
+        removed_chat_boost: .Some(bloodgram.types.ChatBoostRemoved {
+            chat: context_chat(),
+            boost_id: "b",
+            remove_date: 1,
+            source: bloodgram.types.ChatBoostSourceUnion.ChatBoostSourcePremium(bloodgram.types.ChatBoostSourcePremium {
+                source: "premium",
+                user: context_user(),
+            }),
+        }),
+    }
+    let ctx = bloodgram.dispatcher.context_for(1, "bot", update)
+    assert user_id_is(ctx, 42)
+}
+
 test "context_for fills user for purchased paid media" {
     let update = bloodgram.types.Update {
         update_id: 1,

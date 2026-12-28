@@ -25,6 +25,14 @@ pub struct EventContext {
     pub data: Map<str, str> = Map.new<str, str>()
 }
 
+priv fn boost_source_user(source: bloodgram.types.ChatBoostSourceUnion) -> Option<bloodgram.types.User> {
+    match source {
+        .ChatBoostSourcePremium(v) => .Some(v.user.clone()),
+        .ChatBoostSourceGiftCode(v) => .Some(v.user.clone()),
+        .ChatBoostSourceGiveaway(v) => v.user.clone(),
+    }
+}
+
 /// Build an EventContext for `update`, filling user and chat where the update carries them.
 pub fn context_for(bot_id: i64, bot_username: str, update: bloodgram.types.Update) -> EventContext {
     let ctx = EventContext {
@@ -180,14 +188,20 @@ pub fn context_for(bot_id: i64, bot_username: str, update: bloodgram.types.Updat
     }
     if k == bloodgram.events.UpdateKind.ChatBoost {
         match update.chat_boost.clone() {
-            .Some(b) => { ctx.chat = .Some(b.chat.clone()) }
+            .Some(b) => {
+                ctx.chat = .Some(b.chat.clone())
+                ctx.user = boost_source_user(b.boost.source.clone())
+            }
             .None => {}
         }
         return ctx
     }
     if k == bloodgram.events.UpdateKind.RemovedChatBoost {
         match update.removed_chat_boost.clone() {
-            .Some(b) => { ctx.chat = .Some(b.chat.clone()) }
+            .Some(b) => {
+                ctx.chat = .Some(b.chat.clone())
+                ctx.user = boost_source_user(b.source.clone())
+            }
             .None => {}
         }
         return ctx
