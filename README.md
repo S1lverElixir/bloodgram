@@ -6,9 +6,9 @@ Telegram Bot API framework for the [Blood](https://github.com/anomalyco/blood) p
 
 ## Status
 
-`v1.1.0` latest release — stable core, **196 tests** at release; current `main` adds Redis FSM, SQLite TTL/migrations, dispatcher error handlers, payment/game helpers, property corpus tests, PR #3 audit fixes and PR #4 follow-ups with **254 tests** passing on Blood `0.0.25` with a pinned Bot API `10.5` schema and reproducible generator.
+`v1.1.0` latest release — stable core, **196 tests** at release; current `main` adds Redis FSM, SQLite TTL/migrations, dispatcher error handlers, payment/game helpers, property corpus tests, PR #3 audit fixes and PR #4 follow-ups, with the full test suite passing on Blood `0.0.25` with a pinned Bot API `10.5` schema and reproducible generator.
 
-The library API is stable. It depends on Blood's pre-alpha HTTP/TLS packages, whose cryptography is unaudited; review [SECURITY.md](SECURITY.md) before deploying to production.
+The library API is stable, while the package remains beta because it depends on Blood's pre-alpha HTTP/TLS packages, whose cryptography is unaudited; review [SECURITY.md](SECURITY.md) before deploying to production.
 
 ## Features
 

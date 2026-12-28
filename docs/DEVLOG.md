@@ -77,3 +77,4 @@ Chronological record of changes, the reason for each, and how it was verified. N
 - Added Dispatcher error handlers (on_error, ErrorHandler, merge support, FSM changes) and 3 tests.
 - Reviewed, approved and merged PR #3 (20 bug fixes, 37 regression tests): verified clean merge with main, 241 tests, lint clean, deterministic generator output; commented in English.
 - Added payment/game Bot helpers (1 test), deterministic property corpus tests for UTF-16/HTML/callback invariants (4 tests), and fixed split_text surrogate-pair progress.
+- Merged PR #4 follow-ups: chat boost updates populate ctx.user, HTML5 numeric character references, InputFile sticker upload coverage (254 tests).

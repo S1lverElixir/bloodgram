@@ -9,7 +9,7 @@
 
 `schema/botapi-10.5.json` is vendored unchanged. `tools/botapi_gen` reads it together with
 `schema/unions.json`, `schema/enums.json` and `schema/methods.json` (metadata derived from the same aiogram snapshot) and
-writes the generated Blood modules under `types/`, `enums/` and `methods/`.
+writes the generated Blood modules under `src/generated/types/`, `src/generated/enums/` and `src/generated/methods/`.
 
 Regeneration is deterministic: the generator emits names, fields, variants and ordering from
 these inputs only, so running it twice produces byte-identical output.
