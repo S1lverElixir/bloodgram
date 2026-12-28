@@ -2,6 +2,11 @@
 /// catalog module and typed Bot method wrappers from the pinned schema.
 namespace bloodgram.tools.botapi_gen
 
+/// Whether a schema parameter type carries an uploadable InputFile.
+pub fn is_file_param(expr: str) -> bool {
+    expr == "InputFile or String" || expr == "InputFile"
+}
+
 /// Uppercase the first letter of a name.
 pub fn upper_first(name: str) -> str {
     if name.len() == 0 { return name.clone() }
@@ -223,7 +228,7 @@ priv fn emit_one_method(struct_name: str, api_name: str, it: std.json.Value, sch
             b.push_str(mapped)
             b.push_str("> = .None\n")
         }
-        if fexpr == "InputFile or String" || fexpr == "InputFile" {
+        if is_file_param(fexpr) {
             has_files = true
             if required {
                 att.push_str("    match p.")

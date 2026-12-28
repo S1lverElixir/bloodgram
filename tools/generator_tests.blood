@@ -9,6 +9,12 @@ test "map_type resolves scalars, arrays and expression unions" {
     assert map_type("InputFile or String", m) == "InputFileUnion"
 }
 
+test "is_file_param recognizes InputFile parameter types" {
+    assert is_file_param("InputFile or String")
+    assert is_file_param("InputFile")
+    assert !is_file_param("String")
+}
+
 test "map_type maps schema union type names through the table" {
     let m = Map.new<str, str>()
     m.insert("MessageOrigin", "MessageOriginUnion")

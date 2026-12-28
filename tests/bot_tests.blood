@@ -91,6 +91,19 @@ test "get_webhook_info wrapper calls a parameterless method" {
     }
 }
 
+test "upload_sticker_file uploads an InputFile as multipart" {
+    provide { http.Client.Stub(http.ClientStubConfig.empty()), std.sys.Clock.Fixed } {
+        http.ClientStubCtrl.on_post("/bot${BOT_TOKEN}/uploadStickerFile", 200, r#"{"ok":true,"result":{"file_id":"f1","file_unique_id":"u1"}}"#)
+        let b = bloodgram.bot.Bot.new(BOT_TOKEN)
+        let f = bloodgram.types.InputFile { attach_name: "sticker", filename: "s.webp", data: std.bytes.of_str("WEBP") }
+        let file = b.upload_sticker_file(bloodgram.methods.UploadStickerFile { user_id: 10, sticker: .File(f), sticker_format: "static" })?
+        assert file.file_id == "f1"
+        let reqs = http.ClientStubCtrl.requests()
+        let body_ok = match reqs[0].body { .Bytes { data } => std.text.from_utf8_slice(data)?.contains("filename=\"s.webp\""), _ => false }
+        assert body_ok
+    }
+}
+
 test "set_chat_photo uploads an InputFile as multipart" {
     provide { http.Client.Stub(http.ClientStubConfig.empty()), std.sys.Clock.Fixed } {
         http.ClientStubCtrl.on_post("/bot${BOT_TOKEN}/setChatPhoto", 200, r#"{"ok":true,"result":true}"#)
