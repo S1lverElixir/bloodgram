@@ -21,16 +21,16 @@ The library API is stable. It depends on Blood's pre-alpha HTTP/TLS packages, wh
 - `bloodgram.bot.Bot` with `call`, `call_with_files`, `call_empty`, `call_raw`, cached `get_me`/`username`, `download_file` and `download_to_file`.
 - `BotConfig` and `DefaultBotProperties` (`parse_mode`, `disable_notification`, `protect_content`).
 - `bloodgram.transport` on `pkg/http`: JSON and multipart requests, timeouts, retry classification, exponential backoff and typed errors.
-- Built-in helpers for sending text, HTML, MarkdownV2, photos/documents/video/audio/voice/animation/stickers by URL, media groups, locations, contacts, polls/quizzes, dice, video notes, chat actions, long split text, webhooks, chat/member management, callback answers, payments and games.
+- Built-in helpers for sending text, HTML, MarkdownV2, photos/documents/video/audio/voice/animation/stickers by URL, media groups, locations, contacts, polls/quizzes, dice, video notes, chat actions, long split text, webhooks, chat/member management, callback answers, payments and games (payments and games are unreleased on `main`).
 
 ### Dispatcher, filters and actions
 - Typed handlers for messages, callback/inline queries, chosen inline results, polls, poll answers, checkout, shipping, join requests, reactions, business connections, chat member updates and generic updates.
-- Error handlers (`Dispatcher.on_error`) catch action failures (`BotError`), with FSM changes applied and `Skip`/`Handled`/`Stop` semantics.
+- Error handlers (`Dispatcher.on_error`) catch action failures (`BotError`), with FSM changes applied and `Skip`/`Handled`/`Stop` semantics (unreleased on `main`).
 - Middleware chain, `Handled`/`Skip`/`Stop` results, declarative actions, automatic callback answering and `Dispatcher.merge` for composing routers.
 - Rich filters: commands, command start, text, chat type, update kind, callback data, inline prefixes, state, scenes, chat member transitions, chat/user ids and combinators.
 
 ### FSM and scenes
-- `FsmStorage` service with `MemoryStorage`, SQLite-backed `SqliteStorage` with TTL/migrations (`pkg/bsqlite`) and optional Redis-backed `RedisFsmStorage` (`RedisLink` / `RedisTcp`).
+- `FsmStorage` service with `MemoryStorage`, SQLite-backed `SqliteStorage` with TTL/migrations (`pkg/bsqlite`; TTL/migrations unreleased on `main`) and optional Redis-backed `RedisFsmStorage` (`RedisLink` / `RedisTcp`; unreleased on `main`).
 - Isolation strategies: `UserInChat`, `Chat`, `ChatTopic`, `GlobalUser`, `Global`.
 - Typed `FsmContext` helpers and scene/wizard helpers with navigation history.
 
@@ -88,6 +88,8 @@ Then add the library (the `--caps` flags grant `bloodgram` its clock, filesystem
 ```sh
 blood pkg add github:BlindMaster24/bloodgram@v1.1.0 --caps .Clock --caps .Fs --caps .Net
 ```
+
+The `@v1.1.0` tag is the latest release; features labeled unreleased on `main` in the docs and [CHANGELOG.md](CHANGELOG.md) require `main`.
 
 The repository also carries a `blood-resource.json` manifest for the Awesome Blood catalog.
 
