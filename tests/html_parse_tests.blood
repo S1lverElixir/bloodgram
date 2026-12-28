@@ -84,3 +84,23 @@ test "parse_html decodes decimal and hexadecimal numeric entities" {
     assert p.text == "A\u{1F600}x"
     assert b.offset == 0i64 && b.length == 3i64
 }
+
+test "parse_html maps a NUL numeric reference to the replacement character" {
+    let p = bloodgram.util.parse_html("&#0;")?
+    assert p.text == "\u{FFFD}"
+}
+
+test "parse_html maps a surrogate numeric reference to the replacement character" {
+    let p = bloodgram.util.parse_html("&#xD800;")?
+    assert p.text == "\u{FFFD}"
+}
+
+test "parse_html maps an out-of-range numeric reference to the replacement character" {
+    let p = bloodgram.util.parse_html("&#x110000;")?
+    assert p.text == "\u{FFFD}"
+}
+
+test "parse_html maps a C1 numeric reference through the Windows-1252 table" {
+    let p = bloodgram.util.parse_html("&#x80;&#x9F;")?
+    assert p.text == "\u{20AC}\u{0178}"
+}

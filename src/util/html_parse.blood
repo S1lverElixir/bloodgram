@@ -101,6 +101,38 @@ priv fn encode_codepoint(cp: u64) -> Option<str> {
     Option<str>.Some(s)
 }
 
+priv fn html5_numeric(cp: u64) -> u64 {
+    if cp == 0u64 || cp > 0x10FFFFu64 || (cp >= 0xD800u64 && cp <= 0xDFFFu64) { return 0xFFFDu64 }
+    if cp == 0x80u64 { return 0x20ACu64 }
+    if cp == 0x82u64 { return 0x201Au64 }
+    if cp == 0x83u64 { return 0x0192u64 }
+    if cp == 0x84u64 { return 0x201Eu64 }
+    if cp == 0x85u64 { return 0x2026u64 }
+    if cp == 0x86u64 { return 0x2020u64 }
+    if cp == 0x87u64 { return 0x2021u64 }
+    if cp == 0x88u64 { return 0x02C6u64 }
+    if cp == 0x89u64 { return 0x2030u64 }
+    if cp == 0x8Au64 { return 0x0160u64 }
+    if cp == 0x8Bu64 { return 0x2039u64 }
+    if cp == 0x8Cu64 { return 0x0152u64 }
+    if cp == 0x8Eu64 { return 0x017Du64 }
+    if cp == 0x91u64 { return 0x2018u64 }
+    if cp == 0x92u64 { return 0x2019u64 }
+    if cp == 0x93u64 { return 0x201Cu64 }
+    if cp == 0x94u64 { return 0x201Du64 }
+    if cp == 0x95u64 { return 0x2022u64 }
+    if cp == 0x96u64 { return 0x2013u64 }
+    if cp == 0x97u64 { return 0x2014u64 }
+    if cp == 0x98u64 { return 0x02DCu64 }
+    if cp == 0x99u64 { return 0x2122u64 }
+    if cp == 0x9Au64 { return 0x0161u64 }
+    if cp == 0x9Bu64 { return 0x203Au64 }
+    if cp == 0x9Cu64 { return 0x0153u64 }
+    if cp == 0x9Eu64 { return 0x017Eu64 }
+    if cp == 0x9Fu64 { return 0x0178u64 }
+    cp
+}
+
 priv fn decode_numeric(input: str, i: u64) -> Option<(str, u64)> {
     let n = input.len()
     if i + 2u64 >= n || input.byte(i) != '&' || input.byte(i + 1u64) != '#' { return Option<(str, u64)>.None }
@@ -110,19 +142,26 @@ priv fn decode_numeric(input: str, i: u64) -> Option<(str, u64)> {
     let start = j
     let base: u64 = if hex { 16u64 } else { 10u64 }
     let cp: u64 = 0u64
+    let out_of_range: bool = false
     while j < n {
         let c = input.byte(j)
         if c == ';' { break }
         let d: Option<u64> = if hex { hex_digit(c) } else { dec_digit(c) }
         let value = match d { .Some(v) => v, .None => return Option<(str, u64)>.None }
         if value >= base { return Option<(str, u64)>.None }
-        if cp > 0x10FFFFu64 / base { return Option<(str, u64)>.None }
-        cp = cp * base + value
-        if cp > 0x10FFFFu64 { return Option<(str, u64)>.None }
+        if !out_of_range {
+            if cp > 0x10FFFFu64 / base {
+                out_of_range = true
+            } else {
+                cp = cp * base + value
+                if cp > 0x10FFFFu64 { out_of_range = true }
+            }
+        }
         j += 1u64
     }
     if j == start || j >= n || input.byte(j) != ';' { return Option<(str, u64)>.None }
-    match encode_codepoint(cp) {
+    let mapped = if out_of_range { 0xFFFDu64 } else { html5_numeric(cp) }
+    match encode_codepoint(mapped) {
         .Some(s) => Option<(str, u64)>.Some((s, j + 1u64))
         .None => Option<(str, u64)>.None
     }
