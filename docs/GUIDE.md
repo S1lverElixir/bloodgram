@@ -1,6 +1,6 @@
 # bloodgram guide
 
-Walkthrough and reference for the public API of `bloodgram` on Blood 0.0.25 (Bot API 10.5). For installation and a first bot see [GETTING_STARTED.md](GETTING_STARTED.md); for task recipes see [COOKBOOK.md](COOKBOOK.md); for offline testing see [TESTING.md](TESTING.md). This guide tracks `main`; items marked **Unreleased** are not in the `v1.1.0` tag.
+Walkthrough and reference for the public API of `bloodgram` on Blood 0.0.25 (Bot API 10.5). For installation and a first bot see [GETTING_STARTED.md](GETTING_STARTED.md); for task recipes see [COOKBOOK.md](COOKBOOK.md); for offline testing see [TESTING.md](TESTING.md). This guide tracks `main`; items labeled unreleased on `main` are not in the `v1.1.0` tag.
 
 ## 1. Bot client
 
@@ -60,7 +60,7 @@ let report = d.dispatch(bot, update)?
 - Registration methods: `use_middleware`, `on_message`, `on_callback_query`, `on_inline_query`, `on_chosen_inline_result`, `on_chat_member`, `on_poll`, `on_poll_answer`, `on_pre_checkout_query`, `on_shipping_query`, `on_chat_join_request`, `on_message_reaction`, `on_business_connection` and `on_update`.
 - Middleware is `fn(EventContext, Update) -> MiddlewareOutcome`; register it with `d.use_middleware(mw)` and return `Continue { ctx, update }` to enrich context or replace the update, or `Stop { ctx }`.
 - `EventContext` carries `update_id`, `update_kind`, `bot_id`, `bot_username`, `user`, `chat`, `thread_id`, `state`, `fsm_data` and free-form `data`. `bot_username` is read from the cached `get_me` profile, so call `bot.get_me()` once before polling or handling updates if you use `@botusername` command mention matching.
-- `d.set_auto_answer_callbacks(true)` answers handled callback queries automatically with `answerCallbackQuery` (and skips the automatic answer when the handler or an error handler already answered).
+- `d.set_auto_answer_callbacks(true)` answers handled callback queries automatically with `answerCallbackQuery`.
 - `d.on_error(handler)` registers `fn(EventContext, BotError) -> HandlerOutput` error handlers (unreleased on `main`). When executing handler actions raises `BotError`, error handlers run in order: `Skip` continues to the next error handler, `Handled`/`Stop` swallows the error, and their FSM changes and actions are applied; if none handles it, the original error is re-raised.
 - `d.merge(other)` appends every handler list from another dispatcher/router into `d` (source middleware stays on the source dispatcher).
 - `dispatch` needs `http.Client`, `std.sys.Clock` and `bloodgram.fsm.FsmStorage`; `DispatchReport` reports `update_id`, `kind`, `handled` and `actions_run`.
