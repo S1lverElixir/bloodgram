@@ -13,11 +13,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - Dispatcher error handlers: `ErrorHandler`, `Dispatcher.on_error` invoked when handler actions fail with a `BotError`; `Skip` tries the next error handler, `Handled`/`Stop` swallows the failure, error-handler FSM changes are persisted, and unresolved failures re-raise the original error.
 - Tests for error-handler recovery, propagation without handlers and persisted error-handler FSM changes.
 - Payment and game helpers on `Bot`: `send_invoice_of`, `answer_pre_checkout_of`, `answer_shipping_of`, `send_game_to`, `set_game_score_of` and `get_game_high_scores_of`.
-- Deterministic property corpus tests for UTF-16 splitting/truncation, HTML escape/parse roundtrips and callback-data packing, including a fix so `split_text` never drops a code point when `max_utf16` is smaller than the next surrogate pair.
+- Deterministic property corpus tests for UTF-16 splitting/truncation, HTML escape/parse roundtrips and callback-data packing, including a fix so `split_text` never drops a code point when a positive `max_utf16` is smaller than the next surrogate pair.
 
 ### Fixed
 - Imported the audit fixes from PR #3 (merged): safe `retry_after` cap without integer overflow; MIME header CRLF sanitization; `InputFile` attachment collection for `setChatPhoto`, `setWebhook` and `uploadStickerFile`; `RichTextMention` uses the `mention` tag while `text_mention` stays for user mentions; venue variants decode before location subsets; `EventContext` fills user/chat/thread for all update payloads; case-insensitive command mentions; root scene detection in `is_in_scene`; accurate `scene_leave` docs; UTF-16 slice overflow guard; strict deep-link username validation; whitespace-aware `parse_command` trimming; HTML quoted-attribute tag ends and numeric character references; MarkdownV2 pre escapes, link labels with formatting/code spans/escapes, identical-span closing order and missing-user mentions; LivePhoto media conversion.
-- Fixed `split_text` to include the next whole code point when `max_utf16` cannot fit it instead of stopping early and dropping remaining text.
+- Fixed `split_text` to include the next whole code point when a positive `max_utf16` cannot fit it instead of stopping early and dropping remaining text.
 
 ## [1.1.0] - 2026-12-28
 

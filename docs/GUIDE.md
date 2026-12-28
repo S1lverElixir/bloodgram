@@ -107,7 +107,7 @@ provide {
 ### Scenes and wizard history
 
 - Scenes are state strings `scene:<name>` or `scene:<name>:<step>`.
-- `bloodgram.scenes` provides `scene_state(name)`, `scene_step_state(name, step)`, `parse_scene(state)`, `is_in_scene(ctx, name)`, `current_scene(ctx)`, `current_step(ctx)`, `enter(ctx, name)`, `enter_step(ctx, name, step)`, `step_change(name, step)`, `leave(ctx)`, `enter_changes`, `leave_changes`, `history(ctx)` and `history_from_data(data)`.
+- `bloodgram.scenes` provides `scene_state(name)`, `scene_step_state(name, step)`, `parse_scene(state: Option<str>)`, `is_in_scene(ctx, name)`, `current_scene(ctx)`, `current_step(ctx)`, `enter(ctx, name)`, `enter_step(ctx, name, step)`, `step_change(name, step)`, `leave(ctx)`, `enter_changes`, `leave_changes`, `history(ctx)` and `history_from_data(data)`.
 - `enter`, `enter_step` and `leave` return `Vec<FsmChange>`; `step_change` returns a single `FsmChange`. `enter_changes`/`leave_changes` are the pure variants.
 - `history` and `history_from_data` expose the navigation stack stored under the reserved FSM data key (`bloodgram.scenes.HISTORY_FIELD`); `bloodgram.scenes.SceneInfo` is the parsed scene/step value.
 - `bloodgram.fsm` also exposes step-oriented helpers: `scene_state(scene, step)`, `parse_scene_state(state)`, `is_in_scene(state, scene)`, `scene_enter(scene, step)` and `scene_leave()`.
