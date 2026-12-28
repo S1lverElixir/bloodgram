@@ -1,6 +1,6 @@
 # bloodgram cookbook
 
-Task-oriented recipes built on the public API. Each snippet shows the relevant exported calls and assumes surrounding setup such as `bot`, `d` and handler variables unless defined in the snippet.
+Task-oriented recipes built on the public API. Each snippet shows the relevant exported calls and assumes surrounding setup such as `bot`, `d` and handler variables unless defined in the snippet. This guide tracks `main`; sections labeled `unreleased on main` require `main` and are not in the `v1.1.0` tag.
 
 ## Commands with arguments
 
@@ -18,7 +18,7 @@ priv fn on_ban(_ctx: bloodgram.dispatcher.EventContext, msg: bloodgram.types.Mes
 d.on_message(bloodgram.dispatcher.MessageFilter.Command { name: "ban" }, on_ban)
 ```
 
-Use `MessageFilter.CommandStart` for `/start`; to require an explicit `@botusername` (for example in groups), use `MessageFilter.Command { name: "start", require_mention: true }`.
+Use `MessageFilter.CommandStart` for `/start`; to require an explicit `@botusername` (for example in groups), use `MessageFilter.Command { name: "start", require_mention: true }`. Mention matching compares against `ctx.bot_username`, which is empty until `bot.get_me()` has cached the bot profile; call `bot.get_me()` once before polling or handling updates if you rely on `@botusername` commands.
 
 ## Callback buttons
 
@@ -60,7 +60,7 @@ let entities = bloodgram.util.parse_html("<b>hello</b> <a href=\"https://example
 let rendered = bloodgram.util.unparse_markdown_v2(entities.text, entities.entities)
 ```
 
-`parse_html` / `parse_markdown_v2` produce UTF-16 offsets with emoji surrogate-pair accounting. `unparse_html` / `unparse_markdown_v2` handle nested and crossing entities. Use `Bot.send_long_text` to send text longer than 4096 UTF-16 units while keeping entities intact.
+`parse_html` / `parse_markdown_v2` produce UTF-16 offsets with emoji surrogate-pair accounting. `unparse_html` / `unparse_markdown_v2` handle nested and crossing entities. Use `Bot.send_long_text` to send text longer than 4096 UTF-16 units while keeping entities intact. For `max_utf16 == 0`, `split_text` returns no chunks.
 
 ## Sending media groups
 
@@ -153,7 +153,7 @@ app.merge(admin)
 - Catch `bloodgram.errors.BotError`; inspect `TelegramError.retry_after` and `migrate_to_chat_id` for API failures.
 - The transport already retries `429` and `5xx` responses when retry budget remains; tune via `BotConfig.max_retries`, `retry_base_ms` and `retry_max_ms`.
 - In polling, `run_polling` propagates fatal `BotError`s; use `poll_once` directly if you want to inspect per-batch `errors`.
-## Error handlers
+## Error handlers (unreleased on main)
 
 ```blood
 priv fn on_action_error(_ctx: bloodgram.dispatcher.EventContext, err: bloodgram.errors.BotError) -> bloodgram.dispatcher.HandlerOutput {
@@ -170,7 +170,7 @@ d.on_error(on_action_error)
 
 Errors raised while executing handler actions are passed to registered error handlers. Error handlers may persist FSM changes and run fallback actions; unhandled errors keep propagating.
 
-## Payments and games
+## Payments and games (unreleased on main)
 
 ```blood
 let prices: Vec<bloodgram.types.LabeledPrice> = Vec.new()
