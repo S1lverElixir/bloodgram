@@ -114,3 +114,4 @@ For persistence across restarts replace `MemoryStorage` with `bloodgram.fsm.Sqli
 - **`FsmStorage` capability error** — provide `bloodgram.fsm.MemoryStorage` or `SqliteStorage(path)`.
 - **Webhook layer fails to compile/provide** — supply a `WebhookRouter` layer; see `examples/webhook_bot.blood`.
 - **Lint warning about string literal clones** — Blood string literals own their value; pass them without `.clone()`.
+- **Group commands with `@botusername` do not match** — `ctx.bot_username` is empty until `bot.get_me()` caches the bot profile; call `bot.get_me()` before polling or handling updates when using mention-sensitive command filters.
