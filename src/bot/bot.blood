@@ -370,7 +370,8 @@ pub fn Bot.download_local_file(b: Bot, file_path: str) -> Vec<u8> needs { std.sy
         .Some(root) => {
             let canonical_root = std.path.resolve(root)?
             let canonical_file = std.path.resolve(resolved)?
-            if !std.path.is_under_in(std.path.host_flavor(), canonical_file.clone(), canonical_root) {
+            let filesystem_root = std.path.resolve("/")?
+            if canonical_root != filesystem_root && !std.path.is_under_in(std.path.host_flavor(), canonical_file, canonical_root) {
                 fail bloodgram.errors.BotError.InvalidInput("local file_path escapes local_file_root")
             }
             canonical_file
@@ -379,7 +380,7 @@ pub fn Bot.download_local_file(b: Bot, file_path: str) -> Vec<u8> needs { std.sy
     }
     // Enforce the cap from metadata before reading, so an oversized local
     // file is never loaded into memory just to be rejected afterwards.
-    let info = std.sys.Fs.stat(checked.clone())?
+    let info = std.sys.Fs.stat(checked)?
     if info.kind != std.sys.FileKind.File {
         fail bloodgram.errors.BotError.InvalidInput("local file_path does not name a regular file")
     }

@@ -61,22 +61,35 @@ test "local download rejects paths escaping the root" {
     assert prefix_sibling
 }
 
-test "local download rejects backslash traversal paths and roots" {
+test "local download treats backslash as a separator only on windows" {
     let server = bloodgram.transport.ApiServer.local("/srv/bot-api")?
-    let relative = try { let _ = server.resolve_local_path(r#"..\secret"#)?; false } catch { e => match e { .InvalidInput(_) => true, _ => false } }
-    assert relative
-    let mixed = try { let _ = server.resolve_local_path(r#"documents\..\..\secret"#)?; false } catch { e => match e { .InvalidInput(_) => true, _ => false } }
-    assert mixed
-    let bad_root = try { let _ = bloodgram.transport.ApiServer.local(r#"/srv\bot-api"#)?; false } catch { e => match e { .InvalidInput(_) => true, _ => false } }
-    assert bad_root
+    if std.path.host_flavor() == std.path.PathFlavor.Windows {
+        let relative = try { let _ = server.resolve_local_path(r#"..\secret"#)?; false } catch { e => match e { .InvalidInput(_) => true, _ => false } }
+        assert relative
+        let mixed = try { let _ = server.resolve_local_path(r#"documents\..\..\secret"#)?; false } catch { e => match e { .InvalidInput(_) => true, _ => false } }
+        assert mixed
+        let bad_root = try { let _ = bloodgram.transport.ApiServer.local(r#"/srv\bot-api"#)?; false } catch { e => match e { .InvalidInput(_) => true, _ => false } }
+        assert bad_root
+    } else {
+        let relative = server.resolve_local_path(r#"..\secret"#)?
+        assert relative == r#"/srv/bot-api/..\secret"#
+        let mixed = server.resolve_local_path(r#"documents\..\..\secret"#)?
+        assert mixed == r#"/srv/bot-api/documents\..\..\secret"#
+        let root = bloodgram.transport.ApiServer.local(r#"/srv\bot-api"#)?
+        assert root.local_file_root == .Some(r#"/srv\bot-api"#)
+    }
 }
 
 test "local file uri helper builds a file uri for absolute paths only" {
     assert bloodgram.transport.local_file_uri("/srv/media/a b.mp4")? == "file:///srv/media/a%20b.mp4"
     let relative = try { let _ = bloodgram.transport.local_file_uri("media/a.mp4")?; false } catch { e => match e { .InvalidInput(_) => true, _ => false } }
     assert relative
-    let backslash = try { let _ = bloodgram.transport.local_file_uri(r#"/srv/a\b.mp4"#)?; false } catch { e => match e { .InvalidInput(_) => true, _ => false } }
-    assert backslash
+    if std.path.host_flavor() == std.path.PathFlavor.Windows {
+        let backslash = try { let _ = bloodgram.transport.local_file_uri(r#"/srv/a\b.mp4"#)?; false } catch { e => match e { .InvalidInput(_) => true, _ => false } }
+        assert backslash
+    } else {
+        assert bloodgram.transport.local_file_uri(r#"/srv/a\b.mp4"#)? == "file:///srv/a%5Cb.mp4"
+    }
     let special = bloodgram.transport.local_file_uri("/srv/a\nb\"c<d>e%f#g?h.mp4")?
     assert special == "file:///srv/a%0Ab%22c%3Cd%3Ee%25f%23g%3Fh.mp4"
 }
@@ -88,6 +101,18 @@ test "bot on the test preset calls the test endpoint" {
         b.transport.server = bloodgram.transport.ApiServer.test()
         let me = b.get_me()?
         assert me.id == 123456
+    }
+}
+
+test "download_file_any accepts paths under the filesystem root" {
+    provide { http.Client.Stub(http.ClientStubConfig.empty()), std.sys.MemFs } {
+        std.sys.Fs.make_dir_all("/data")?
+        std.sys.Fs.write_atomic("/data/file.bin", std.bytes.of_str("ROOTDATA").view_of())?
+        let b = bloodgram.bot.Bot.new(SRV_TOKEN)
+        b.transport.server = bloodgram.transport.ApiServer.local("/")?
+        assert b.transport.server.local_file_root == .Some("/")
+        let data = b.download_file_any("/data/file.bin")?
+        assert std.text.from_utf8_slice(data)? == "ROOTDATA"
     }
 }
 

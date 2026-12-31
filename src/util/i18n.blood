@@ -221,32 +221,34 @@ pub fn format_message(template: str, args: Vec<MessageArg>) -> str {
     let n = template.len()
     let copy_from: u64 = 0u64
     let i: u64 = 0u64
+    let next_close: Option<u64> = .None
     while i < n {
         if template.byte(i) == '{' {
-            let j: u64 = i + 1u64
-            let found_end = false
-            while j < n {
-                if template.byte(j) == '}' {
-                    found_end = true
-                    break
-                }
-                j += 1u64
+            let stale = match next_close {
+                .Some(j) => j <= i,
+                .None => true,
             }
-            if found_end {
-                let name = template[i + 1u64..j].clone()
-                let matched = false
-                for k in 0..args.len() {
-                    let arg = args.get_cloned(k) ?? MessageArg { name: "", value: "" }
-                    if !arg.name.is_empty() && arg.name == name {
-                        if i > copy_from { out.push_str(template[copy_from..i]) }
-                        out.push_str(arg.value)
-                        copy_from = j + 1u64
-                        i = j + 1u64
-                        matched = true
-                        break
+            if stale {
+                next_close = try { .Some(template.find_from("}", i + 1u64)?) } catch { NotFound {} => Option<u64>.None }
+            }
+            match next_close.clone() {
+                .Some(j) => {
+                    let name = template[i + 1u64..j].clone()
+                    let matched = false
+                    for k in 0..args.len() {
+                        let arg = args.get_cloned(k) ?? MessageArg { name: "", value: "" }
+                        if !arg.name.is_empty() && arg.name == name {
+                            if i > copy_from { out.push_str(template[copy_from..i]) }
+                            out.push_str(arg.value)
+                            copy_from = j + 1u64
+                            i = j + 1u64
+                            matched = true
+                            break
+                        }
                     }
+                    if matched { continue }
                 }
-                if matched { continue }
+                .None => break,
             }
         }
         i += 1u64

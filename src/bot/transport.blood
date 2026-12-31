@@ -25,13 +25,18 @@ pub struct ApiServer {
     pub local_file_root: Option<str> = .None
 }
 
-/// Strip trailing slashes from a server origin.
+/// Strip trailing slashes from a server origin while preserving a filesystem root.
 priv fn trim_trailing_slashes(url: str) -> str {
     let end = url.len()
-    while end > 0u64 && url.byte(end - 1) == '/' {
+    while end > 1u64 && url.byte(end - 1) == '/' {
         end -= 1
     }
     url[0..end].clone()
+}
+
+/// Backslash is a path separator only on Windows; on POSIX it is a filename byte.
+priv fn is_windows_path_flavor() -> bool {
+    std.path.host_flavor() == std.path.PathFlavor.Windows
 }
 
 /// Validate a server origin: http(s) scheme, a host, no userinfo,
@@ -107,8 +112,8 @@ pub fn ApiServer.local(local_file_root: str) -> ApiServer fails { bloodgram.erro
 /// A local Bot API server at a custom origin in local mode.
 pub fn ApiServer.local_server(base_url: str, local_file_root: str) -> ApiServer fails { bloodgram.errors.BotError } {
     let origin = validate_origin(base_url)?
-    if local_file_root.len() == 0u64 || !local_file_root.starts_with("/") || local_file_root.contains("\\") {
-        fail bloodgram.errors.BotError.InvalidInput("local_file_root must be an absolute forward-slash path")
+    if local_file_root.len() == 0u64 || !local_file_root.starts_with("/") || (is_windows_path_flavor() && local_file_root.contains("\\")) {
+        fail bloodgram.errors.BotError.InvalidInput("local_file_root must be an absolute path without Windows backslashes")
     }
     ApiServer {
         base_url: origin.clone(),
@@ -174,13 +179,13 @@ pub fn ApiServer.resolve_local_path(server: ApiServer, file_path: str) -> str fa
     if file_path.len() == 0u64 {
         fail bloodgram.errors.BotError.InvalidInput("file_path must not be empty")
     }
-    if file_path.contains("\\") {
-        fail bloodgram.errors.BotError.InvalidInput("file_path must use forward slashes")
+    if is_windows_path_flavor() && file_path.contains("\\") {
+        fail bloodgram.errors.BotError.InvalidInput("file_path must use forward slashes on Windows")
     }
     match server.local_file_root {
         .Some(root) => {
-            if root.contains("\\") {
-                fail bloodgram.errors.BotError.InvalidInput("local_file_root must use forward slashes")
+            if is_windows_path_flavor() && root.contains("\\") {
+                fail bloodgram.errors.BotError.InvalidInput("local_file_root must use forward slashes on Windows")
             }
             let root_parts = match normalize_segments(root) {
                 .Some(parts) => parts
@@ -217,8 +222,8 @@ pub fn ApiServer.resolve_local_path(server: ApiServer, file_path: str) -> str fa
 /// Bot API server. The path must be absolute; spaces and URI delimiters are
 /// percent-encoded.
 pub fn local_file_uri(path: str) -> str fails { bloodgram.errors.BotError } {
-    if !path.starts_with("/") || path.contains("\\") {
-        fail bloodgram.errors.BotError.InvalidInput("local file path must be an absolute forward-slash path")
+    if !path.starts_with("/") || (is_windows_path_flavor() && path.contains("\\")) {
+        fail bloodgram.errors.BotError.InvalidInput("local file path must be an absolute path without Windows backslashes")
     }
     let parts = match normalize_segments(path) {
         .Some(parts) => parts

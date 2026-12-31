@@ -78,6 +78,12 @@ test "format_message does not rescan argument values for placeholders" {
     assert bloodgram.util.format_message("{{a}}", [bloodgram.util.MessageArg { name: "a", value: "v" }]) == "{v}"
 }
 
+test "format_message preserves opening braces before a placeholder" {
+    let args: Vec<bloodgram.util.MessageArg> = [bloodgram.util.MessageArg { name: "a", value: "v" }]
+    assert bloodgram.util.format_message("{{{{a}}}", args) == "{{{v}}"
+    assert bloodgram.util.format_message("{{{a", args) == "{{{a"
+}
+
 test "plural_message selects the form and interpolates the count" {
     let ru = bloodgram.util.Locale { language: "ru", territory: .None }
     let forms = bloodgram.util.PluralForms {
